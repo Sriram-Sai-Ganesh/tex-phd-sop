@@ -1,0 +1,23 @@
+% Font and reference style for statements of purpose.
+% Both are copied from the COLM 2026 conference template (colm2026_conference.sty).
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{sop}[2026/12/03 Font and reference style for statements of purpose]
+
+% Palatino font
+\RequirePackage{tgpagella} % text only
+\RequirePackage{mathpazo}  % math & text
+\RequirePackage{inconsolata} % for tt font
+
+% Author-year citations in round brackets, e.g. (Vaswani et al., 2017).
+% Use \citep{} for a citation in brackets and \citet{} for one that is part of the sentence.
+\RequirePackage{natbib}
+\setcitestyle{authoryear,round,citesep={;},aysep={,},yysep={;}}
+
+% Reference list format; needs colm2026_conference.bst next to the .tex file.
+\bibliographystyle{colm2026_conference}
+
+% Dark blue citation links, as in the COLM template. Set at \begin{document} so it
+% applies after the document's own link colours; the document must load hyperref.
+\RequirePackage{xcolor}
+\definecolor{darkblue}{rgb}{0, 0, 0.5}
+\AtBeginDocument{\hypersetup{citecolor=darkblue}}

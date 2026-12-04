@@ -1,0 +1,139 @@
+\documentclass[12pt]{article}
+\usepackage[
+    a4paper,
+    margin=1in,
+    headsep=18pt, % separation between header rule and text
+]{geometry}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{sop} % font and reference style (sop.sty)
+\usepackage{microtype}
+\usepackage[english]{babel}
+
+
+\newcommand{\statement}[1]{\medskip\noindent
+\textcolor{black}{\textbf{#1}}\space
+}
+
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{
+\textsc{\soptitle}\hfill\footnotesize
+\textbf{\yourname}\\
+\department{}, \school{}\hfill\yourintent}
+\fancyfoot[C]{\footnotesize\thepage}
+
+\let\oldcenter\center
+\let\oldendcenter\endcenter
+\renewenvironment{center}{\setlength\topsep{0pt}\oldcenter}{\oldendcenter}
+
+\newcommand{\wordcount}{
+\begin{center}
+\rule{0.75\textwidth}{.4pt}\\
+{\footnotesize A statement of \numwords \ words}
+\end{center}
+}
+
+\newif\ifcomments
+
+\newcommand{\comment}[1]{}
+\newcommand{\todo}[1]{\ifcomments\textcolor{red}{TODO: #1}\fi}
+
+\commentstrue
+
+\usepackage{titlesec}
+
+% Reduce space before and after \paragraph
+\titlespacing*{\paragraph}{0pt}{\baselineskip}{10pt}% {left}{before}{after}
+\setlength{\parskip}{0.1em}
+% font size larger for body text
+
+\newcommand{\soptitle}{Statement of Purpose}
+\newcommand{\yourname}{Sriram Sai Ganesh}
+\newcommand{\yourintent}{\url{sriram.io}}
+% \newcommand{\school}{Department of Computer Science, Purdue University}
+\newcommand{\school}{Johns Hopkins University}
+\newcommand{\abbschool}{JHU}
+\newcommand{\degree}{M.S.E.}
+\newcommand{\department}{Department of Computer Science}
+
+\newcommand{\numwords}{\todo{number}}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\usepackage[
+    breaklinks,
+    pdftitle={\yourname - \soptitle},
+    pdfauthor={\yourname},
+    unicode,
+    colorlinks,
+    urlcolor={blue!80!black}
+]{hyperref}
+\hypersetup{colorlinks=true,allcolors=[rgb]{0,0,0}}
+
+\begin{document}
+
+I aim to conduct research on the science of language models: using controlled experiments to explain what language models \textit{learn} and how that learning is \textit{evaluated}. I am most interested in how models acquire knowledge during post-training, and in evaluations that can measure it. 
+% My existing work, with \textbf{Prof.\ Jason Eisner} at Johns Hopkins, introduces an architecture that solves a state-tracking task on which standard Transformers fall to chance, while decoding 4.4 times faster at a cost of 1.86\% in test loss. 
+As a PhD student at \school{}, I will continue to pursue a research agenda focusing on \textbf{the relationship between a model's architecture and what it can learn} and \textbf{the relationship between why a model fails and what post-training can repair}.
+% more clear about second point -- why it fails!+= what's failing -- "why" is too broad, not precise. 'relationship' is not precise -- agenda is not clear eg, how to diagnose and repair failures in LMs?
+
+
+% tightrope to walk: can work on whatever vs. being opinionated? 
+
+% interests should shine through better, more so what you can contribute. regular SoPs -- what we;d like solved or like reading papers about. contrast/more useful: how do we spend time doing reserach?
+
+% linguistics is a cube: what axis are you keeping fixed vs. changing? methods/level of linguistics
+% what methodological slices are you most comfortable with?  
+% where are you comfortable vs. wanting to expand/explore? can depend on PI, but mostly to demonstrate interests
+
+% talking about past work = hit the ground running, ig, 
+% could be interesting to pick an axis of experitise (c/b google form, checkboxes) and discuss in detail?
+
+% what are dissertations that i'd be happy to write/what do these look like?
+
+
+\medskip
+\begin{center}\textbf{Model Architecture and What a Model Can Learn}\end{center}
+
+What a language model can learn is bounded by its architecture before it sees any data. A standard Transformer \citep{vaswani2017attention} has fixed depth, so its serial computation does not grow with sequence length \citep{merrill2023parallelism}. I am interested in \textit{identifying the limits that architecture places on what a model can learn}. In my master's research, an architecture designed for speed turned out to remove one such limit.
+
+A standard Transformer finishes decoding one token before it starts the next. Working with Tom Wang and Prof.\ Eisner, I tested whether this is necessary. Our Pipelined Transformer \citep{wang2026pipet} computes layer 1 of token $i$ in parallel with layer 2 of token $i-1$, and so on, while remaining autoregressive and trainable with teacher forcing. I implemented the architecture in PyTorch and built the training, evaluation and synthetic-data tooling that allowed us to scale training. At matched parameter and training-token budgets, a 3-layer Pipelined Transformer with 100M parameters came within 1.86\% of the test loss of a 16-layer Transformer while decoding 4.4 times faster. The schedule also adds recurrence: each layer passes state from one token to the next, so computational depth grows with sequence length. We tested this on state tracking, composing permutations in $S_5$, which is $\mathsf{NC}^1$-complete and thus beyond fixed-depth Transformers unless $\mathsf{TC}^0 = \mathsf{NC}^1$. The standard Transformer fell to chance within 10 tokens, while ours stayed near-perfect to 1.7 times the training length and was the only one of four architectures to do well on both this task and associative recall.
+
+Motivated by the results of this project, I am considering several future research directions. One is evaluation: matching teacher-forced test loss does not rule out error accumulation in free-running decoding. Another is post-training, which our paper leaves untested: can reinforcement learning correct such errors, and does the decoding speed-up pay off during RL rollouts? I am most interested in this second direction.
+
+This project taught me to state what an architecture should be able to learn before testing it. I aim to continue doing \textbf{research that tests claims about what a model can learn with controlled experiments}.
+
+\medskip
+\begin{center}\textbf{Evaluation and Post-Training}\end{center}
+
+Post-training is expensive, and its effect is usually known only after the fact, by counting which failures have disappeared. Predicting that effect requires evaluations that attribute each failure to a cause. I am interested in \textit{predicting which of a model's failures post-training can repair}. My work toward this began with a lesson about evaluation.
+
+With Prof.\ Srinivasan Parthasarathy at Ohio State, I worked on identifying knowledge gaps in visual question answering (VQA): predicting which skill a question demands, such as counting, color or location, so that a system can anticipate where it will fail \citep{sridhar2026kgi}. Since the questions are about images, image features should logically help. To test this assumption, we paired four question encoders with seven image encoders. Image features never improved the prediction: a question-only classifier reached 99.0 macro-F1 on GQA \citep{hudson2019gqa}, against a previous best of 88.8. The labels were therefore a property of the question alone, and said nothing about whether a particular model could answer it.
+
+My current work takes that missing step by evaluating the model itself. \citet{xing2026prim} separate two abilities: \textit{discovery}, stating the key idea of a solution from the problem alone, and \textit{execution}, solving the problem once given that idea. I apply this diagnosis to on-policy self-distillation \citep{zhao2026opsd, shenfeld2026sdft}, in which the model, conditioned on a reference solution, acts as the teacher for its own rollouts. Training Granite 4.1 and 4.2 models with 3B and 8B parameters on Reasoning Gym \citep{stojanovski2025reasoninggym}, my early results suggest that self-distillation improves discovery while leaving execution unchanged. 
+\todo{Reasoning Gym results?}
+
+These early results raise the questions I want to pursue. Do supervised fine-tuning and reinforcement learning repair the failures that self-distillation leaves, or do all three stop at the same place? Can the two tests be run cheaply enough to choose, before training, the problems and the method worth paying for? I am most interested in the second question. I aim to continue doing \textbf{research that explains what post-training changes in a model, so that its outcome can be predicted before the training is run}.
+
+\medskip
+\begin{center}\textbf{Why a PhD?}\end{center}
+My long-term goal is to become a principal investigator in an academic lab. Frontier language models have sped up how quickly researchers implement, iterate and write in recent years, yet the developments the field rests on still come from people deciding which questions are worth asking and which results to trust. I strongly believe that a PhD builds the strong foundation of .
+
+\medskip
+\begin{center}\textbf{Why \abbschool{}?}\end{center}
+
+
+
+% Pursuing a PhD at \abbschool{} would be the next step toward it.
+
+\newpage
+\vspace{2em}
+
+\bibliography{refs}
+
+\end{document}
+
+
+
